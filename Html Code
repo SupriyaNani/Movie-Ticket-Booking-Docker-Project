@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CineBook</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial}
+body{background:#101426;color:white}
+header{padding:20px 8%;background:#1c2239;display:flex;justify-content:space-between}
+.logo{color:#ff4757;font-size:25px;font-weight:bold}
+.hero{text-align:center;padding:40px 15px;background:#292044}
+.hero h1{margin-bottom:12px}
+input{padding:12px;border:0;border-radius:6px;margin:10px}
+button{padding:11px 18px;background:#ff4757;color:white;border:0;border-radius:6px;cursor:pointer}
+.container{padding:30px 8%}
+.movies{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin-top:20px}
+.card{background:#1c2239;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:230px;object-fit:cover}
+.info{padding:15px}
+.info p{color:#ffc107;margin:10px 0}
+.info button{width:100%}
+#booking{display:none;background:#1c2239;margin:20px 8%;padding:25px;border-radius:12px}
+.times{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.times button.active{background:#2ed573}
+.screen{background:white;height:5px;width:75%;margin:35px auto 40px;box-shadow:0 0 15px white}
+.seats{display:grid;grid-template-columns:repeat(8,30px);justify-content:center;gap:10px}
+.seat{height:27px;background:#596178;border-radius:6px;cursor:pointer}
+.seat.selected{background:#2ed573}
+.seat.booked{background:#ff4757;cursor:not-allowed}
+.summary{text-align:center;margin-top:25px}
+footer{text-align:center;padding:20px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎬 CineBook</div>
+<div>Home | Movies | Booking</div>
+</header>
+
+<section class="hero">
+<h1>Book Your Movie Tickets!</h1>
+<p>Enjoy your favourite movies with CineBook</p>
+<input id="search" placeholder="Search movies..." oninput="filter()">
+</section>
+
+<section class="container">
+<h2>🔥 Now Showing</h2>
+<div class="movies" id="movies">
+<div class="card">
+<img src="https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg">
+<div class="info"><h3>Oppenheimer</h3><p>⭐ 8.9 | Drama</p><button onclick="book('Oppenheimer')">Book Now</button></div>
+</div>
+<div class="card">
+<img src="https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg">
+<div class="info"><h3>Shawshank Redemption</h3><p>⭐ 9.3 | Drama</p><button onclick="book('Shawshank Redemption')">Book Now</button></div>
+</div>
+<div class="card">
+<img src="https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg">
+<div class="info"><h3>Deadpool & Wolverine</h3><p>⭐ 8.1 | Action</p><button onclick="book('Deadpool & Wolverine')">Book Now</button></div>
+</div>
+</div>
+</section>
+
+<section id="booking">
+<h2>🎟️ Book Tickets</h2>
+<h3 id="movie"></h3>
+<p>Select Show Time</p>
+<div class="times">
+<button class="active" onclick="time(this)">10 AM</button>
+<button onclick="time(this)">1 PM</button>
+<button onclick="time(this)">4 PM</button>
+<button onclick="time(this)">7 PM</button>
+</div>
+<div class="screen"></div>
+<div class="seats" id="seats"></div>
+<div class="summary">
+<p>Selected Seats: <b id="count">0</b></p>
+<p>Total: ₹<b id="price">0</b></p>
+<button onclick="confirm()">Confirm Booking</button>
+</div>
+</section>
+<footer>© 2026 CineBook | All Rights Reserved</footer>
+
+<script>
+let chosen=[],movie="",show="10 AM";
+let booked=[3,8,14,21,29,37,45,54];
+
+function book(name){
+movie=name;chosen=[];
+document.getElementById('movie').innerText=name;
+document.getElementById('booking').style.display='block';
+render();update();
+document.getElementById('booking').scrollIntoView({behavior:'smooth'});
+}
+function render(){
+let box=document.getElementById('seats');box.innerHTML='';
+for(let i=1;i<=64;i++){
+let s=document.createElement('div');s.className='seat';
+if(booked.includes(i))s.classList.add('booked');
+else s.onclick=()=>{chosen.includes(i)?chosen=chosen.filter(x=>x!==i):chosen.push(i);s.classList.toggle('selected');update()};
+box.appendChild(s);
+}
+}
+function update(){
+document.getElementById('count').innerText=chosen.length;
+document.getElementById('price').innerText=chosen.length*180;
+}
+function time(b){
+document.querySelectorAll('.times button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');show=b.innerText;
+}
+function confirm(){
+if(!chosen.length)return alert('Select seats first!');
+alert('Booking Successful! 🎉\nMovie: '+movie+'\nTime: '+show+'\nSeats: '+chosen.join(', ')+'\nTotal: ₹'+chosen.length*180);
+booked.push(...chosen);chosen=[];render();update();
+}
+function filter(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');
+}
+render();
+</script>
+</body>
+</html>
